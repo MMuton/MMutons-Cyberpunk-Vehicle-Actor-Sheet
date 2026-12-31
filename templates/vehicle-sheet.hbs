@@ -1,13 +1,13 @@
-<form class="{{cssClass}}" autocomplete="off">
-  
+<div class="vas-sheet {{cssClass}}">
+
   <header class="sheet-header">
-    <img class="profile-img" src="{{actor.img}}" data-edit="img" title="{{actor.name}}"/>
-    
+    <img class="profile-img" src="{{actor.img}}" data-edit="img" data-action="editImage" title="{{actor.name}}"/>
+
     <div class="header-fields">
       <h1 class="charname">
         <input name="name" type="text" value="{{actor.name}}" placeholder="Vehicle Name"/>
       </h1>
-      
+
       <div class="stats-row">
         <div class="stat stat-sdp">
           <label>SDP</label>
@@ -42,25 +42,26 @@
           <input type="text" name="flags.mmutons-cyberpunk-red-vas.speed" value="{{actor.flags.mmutons-cyberpunk-red-vas.speed}}" placeholder="-"/>
         </div>
       </div>
+    </div>
   </header>
 
   <nav class="tabs" data-group="primary">
-	<a class="item" data-tab="info">Info</a>
-    <a class="item" data-tab="main">Operations</a>
-    <a class="item" data-tab="weapons">Weapons & Armor</a>
-    <a class="item" data-tab="cargo">Cargo</a>
-    <a class="item" data-tab="upgrades">Upgrades</a>
-    <a class="item" data-tab="damage">Damage</a>
+    <a class="item{{#if (eq activeTab "info")}} active{{/if}}" data-action="tab" data-group="primary" data-tab="info">Info</a>
+    <a class="item{{#if (eq activeTab "main")}} active{{/if}}" data-action="tab" data-group="primary" data-tab="main">Operations</a>
+    <a class="item{{#if (eq activeTab "weapons")}} active{{/if}}" data-action="tab" data-group="primary" data-tab="weapons">Weapons &amp; Armor</a>
+    <a class="item{{#if (eq activeTab "cargo")}} active{{/if}}" data-action="tab" data-group="primary" data-tab="cargo">Cargo</a>
+    <a class="item{{#if (eq activeTab "upgrades")}} active{{/if}}" data-action="tab" data-group="primary" data-tab="upgrades">Upgrades</a>
+    <a class="item{{#if (eq activeTab "damage")}} active{{/if}}" data-action="tab" data-group="primary" data-tab="damage">Damage</a>
   </nav>
 
   <section class="sheet-body">
-    
-    <div class="tab" data-group="primary" data-tab="main">
-      
+
+    <div class="tab{{#if (eq activeTab "main")}} active{{/if}}" data-group="primary" data-tab="main">
+
       <div class="positions-grid">
         {{#each positions}}
         <div class="position-card {{#if this.isFull}}position-full{{/if}}" data-position-id="{{this.id}}">
-          
+
           <div class="position-header">
             <div class="position-title-group">
               <h3 class="position-name">{{this.name}}</h3>
@@ -84,7 +85,7 @@
               </a>
             </div>
           </div>
-          
+
           <div class="drop-zone" data-position-id="{{this.id}}">
             {{#if this.hasOccupants}}
               {{#if this.isCrammed}}
@@ -97,7 +98,11 @@
                 <img src="{{this.img}}" alt="{{this.name}}" class="occupant-avatar"/>
                 <div class="occupant-info">
                   <h4 class="occupant-name">{{this.name}}</h4>
+                  {{#if this.isDemon}}
+                  <div class="occupant-hp" title="Demon: all checks and attacks use its Combat Number">REZ: {{this.hp}}/{{this.hpMax}} · CN {{this.combatNumber}}</div>
+                  {{else}}
                   <div class="occupant-hp">HP: {{this.hp}}/{{this.hpMax}}</div>
+                  {{/if}}
                 </div>
                 <div class="occupant-actions">
                   <a class="occupant-view" data-occupant-uuid="{{this.uuid}}" title="View Sheet">
@@ -123,7 +128,7 @@
               </div>
             {{/if}}
           </div>
-          
+
           {{#if this.skillsList}}
           <div class="position-skills">
             <label>Skills:</label>
@@ -136,7 +141,7 @@
             </div>
           </div>
           {{/if}}
-          
+
           {{#if this.hasWeapons}}
           <div class="position-weapons-compact">
             <div class="weapons-header">
@@ -144,29 +149,35 @@
             </div>
             {{#each this.weapons}}
             <div class="weapon-row" data-item-id="{{this.id}}">
-              <img src="{{this.img}}" class="weapon-icon" alt="{{this.name}}"/>
-              <a class="weapon-name item-edit" data-item-id="{{this.id}}">{{this.name}}</a>
-              <span class="weapon-ammo">{{#if this.system.isRanged}}{{#if this.system.hasAmmoLoaded}}{{this.system.magazine.value}}/{{this.system.magazine.max}}{{else}}Unloaded{{/if}}{{else}}Melee{{/if}}</span>
-              <span class="weapon-stat">ROF {{this.system.rof}}</span>
-              <span class="weapon-stat">DMG {{this.system.damage}}</span>
-              <div class="weapon-fire-modes">
-                <a class="fire-checkbox" data-fire-mode="aimed" data-item-id="{{this.id}}" title="Aim">{{#if (cprFireMode ../../actor "aimed" this.id)}}<i class="far fa-circle-dot"></i>{{else}}<i class="far fa-circle"></i>{{/if}}</a>
-                {{#if (gt this.system.fireModes.autoFire 0)}}<a class="fire-checkbox" data-fire-mode="autofire" data-item-id="{{this.id}}" title="Auto({{this.system.fireModes.autoFire}})">{{#if (cprFireMode ../../actor "autofire" this.id)}}<i class="far fa-circle-dot"></i>{{else}}<i class="far fa-circle"></i>{{/if}}</a>{{/if}}
-                {{#if this.system.fireModes.suppressiveFire}}<a class="fire-checkbox" data-fire-mode="suppressive" data-item-id="{{this.id}}" title="Suppressive">{{#if (cprFireMode ../../actor "suppressive" this.id)}}<i class="far fa-circle-dot"></i>{{else}}<i class="far fa-circle"></i>{{/if}}</a>{{/if}}
+              <div class="weapon-main">
+                <img src="{{this.img}}" class="weapon-icon" alt="{{this.name}}"/>
+                <div class="weapon-text">
+                  <a class="weapon-name item-edit" data-item-id="{{this.id}}">{{this.name}}</a>
+                  <div class="weapon-stat-line">
+                    <span class="weapon-ammo">{{#if this.system.isRanged}}{{#if this.system.hasAmmoLoaded}}{{this.system.magazine.value}}/{{this.system.magazine.max}}{{else}}Unloaded{{/if}}{{else}}Melee{{/if}}</span>
+                    <span class="weapon-stat">ROF {{this.system.rof}}</span>
+                    <span class="weapon-stat">DMG {{this.system.damage}}</span>
+                  </div>
+                </div>
+                <div class="weapon-actions-row">
+                  {{#if this.system.isRanged}}<a class="weapon-action-icon" data-action-type="changeAmmo" data-item-id="{{this.id}}" title="Change Ammo"><i class="fas fa-arrow-right-arrow-left"></i></a><a class="weapon-action-icon" data-action-type="reload" data-item-id="{{this.id}}" title="Reload"><i class="fas fa-rotate-right"></i></a>{{/if}}
+                  <a class="rollable weapon-action-icon" data-roll-type="attack" data-item-id="{{this.id}}" title="Attack"><i class="fas fa-hand-fist"></i></a>
+                  <a class="rollable weapon-action-icon" data-roll-type="damage" data-item-id="{{this.id}}" title="Damage"><i class="fas fa-droplet"></i></a>
+                </div>
               </div>
-              <div class="weapon-actions-row">
-                {{#if this.system.isRanged}}<a class="weapon-action-icon" data-action="changeAmmo" data-item-id="{{this.id}}" title="Change Ammo"><i class="fas fa-arrow-right-arrow-left"></i></a><a class="weapon-action-icon" data-action="reload" data-item-id="{{this.id}}" title="Reload"><i class="fas fa-rotate-right"></i></a>{{/if}}
-                <a class="rollable weapon-action-icon" data-roll-type="attack" data-item-id="{{this.id}}" title="Attack"><i class="fas fa-hand-fist"></i></a>
-                <a class="rollable weapon-action-icon" data-roll-type="damage" data-item-id="{{this.id}}" title="Damage"><i class="fas fa-droplet"></i></a>
+              <div class="weapon-fire-modes">
+                <a class="fire-checkbox{{#if (cprFireMode ../../actor "aimed" this.id)}} active{{/if}}" data-fire-mode="aimed" data-item-id="{{this.id}}"><i class="far {{#if (cprFireMode ../../actor "aimed" this.id)}}fa-circle-dot{{else}}fa-circle{{/if}}"></i> {{localize "CPR.rolls.aimedShot"}}</a>
+                {{#if (gt this.system.fireModes.autoFire 0)}}<a class="fire-checkbox{{#if (cprFireMode ../../actor "autofire" this.id)}} active{{/if}}" data-fire-mode="autofire" data-item-id="{{this.id}}"><i class="far {{#if (cprFireMode ../../actor "autofire" this.id)}}fa-circle-dot{{else}}fa-circle{{/if}}"></i> {{localize "CPR.global.itemType.skill.autofire"}} ({{this.system.fireModes.autoFire}})</a>{{/if}}
+                {{#if this.system.fireModes.suppressiveFire}}<a class="fire-checkbox{{#if (cprFireMode ../../actor "suppressive" this.id)}} active{{/if}}" data-fire-mode="suppressive" data-item-id="{{this.id}}"><i class="far {{#if (cprFireMode ../../actor "suppressive" this.id)}}fa-circle-dot{{else}}fa-circle{{/if}}"></i> {{localize "CPR.rolls.suppressiveFire"}}</a>{{/if}}
               </div>
             </div>
             {{/each}}
           </div>
           {{/if}}
-          
+
         </div>
         {{/each}}
-        
+
         {{#if editable}}
         <div class="position-card position-add-card">
           <button type="button" class="position-add">
@@ -178,12 +189,12 @@
       </div>
     </div>
 
-    <div class="tab" data-group="primary" data-tab="weapons">
-      
+    <div class="tab{{#if (eq activeTab "weapons")}} active{{/if}}" data-group="primary" data-tab="weapons">
+
       <div class="items-header">
         <h3>Weapons</h3>
       </div>
-      
+
       <ol class="items-list">
         {{#each weapons}}
         <li class="item flexrow draggable" data-item-id="{{this.id}}" draggable="true">
@@ -229,7 +240,7 @@
       <div class="items-header" style="margin-top: 30px;">
         <h3>Armor</h3>
       </div>
-      
+
       <ol class="items-list">
         {{#each armor}}
         <li class="item flexrow draggable" data-item-id="{{this.id}}" draggable="true">
@@ -275,12 +286,12 @@
       </ol>
     </div>
 
-    <div class="tab" data-group="primary" data-tab="upgrades">
-      
+    <div class="tab{{#if (eq activeTab "upgrades")}} active{{/if}}" data-group="primary" data-tab="upgrades">
+
       <div class="items-header">
         <h3>Vehicle Upgrades</h3>
       </div>
-      
+
       {{#if mountedUpgrades}}
       <div class="upgrades-display">
         <div class="upgrades-list">
@@ -319,12 +330,12 @@
       {{/if}}
     </div>
 
-    <div class="tab" data-group="primary" data-tab="cargo">
-      
+    <div class="tab{{#if (eq activeTab "cargo")}} active{{/if}}" data-group="primary" data-tab="cargo">
+
       <div class="items-header">
-        <h3>Cargo & Equipment</h3>
+        <h3>Cargo &amp; Equipment</h3>
       </div>
-      
+
       {{#if cargoByCategory}}
       <div class="cargo-categorized">
         {{#each cargoByCategory}}
@@ -389,12 +400,12 @@
       {{/if}}
     </div>
 
-    <div class="tab" data-group="primary" data-tab="damage">
-      
+    <div class="tab{{#if (eq activeTab "damage")}} active{{/if}}" data-group="primary" data-tab="damage">
+
       <div class="items-header">
         <h3>Critical Injuries</h3>
       </div>
-      
+
       {{#if criticalInjuries.length}}
       <ol class="items-list">
         {{#each criticalInjuries}}
@@ -432,20 +443,20 @@
       {{/if}}
     </div>
 
-    <div class="tab" data-group="primary" data-tab="info">
+    <div class="tab{{#if (eq activeTab "info")}} active{{/if}}" data-group="primary" data-tab="info">
       <div class="form-group">
         <label>Model</label>
         <input type="text" name="system.information.alias" value="{{information.alias}}"/>
       </div>
       <div class="form-group">
         <label>Description</label>
-        {{editor enrichedDescription target="system.information.description" button=true engine="prosemirror" editable=editable}}
+        <prose-mirror name="system.information.description" value="{{information.description}}" data-document-uuid="{{actor.uuid}}" toggled{{#unless editable}} disabled{{/unless}}>{{{enrichedDescription}}}</prose-mirror>
       </div>
       <div class="form-group">
         <label>Notes</label>
-        {{editor enrichedNotes target="system.information.notes" button=true engine="prosemirror" editable=editable}}
+        <prose-mirror name="system.information.notes" value="{{information.notes}}" data-document-uuid="{{actor.uuid}}" toggled{{#unless editable}} disabled{{/unless}}>{{{enrichedNotes}}}</prose-mirror>
       </div>
     </div>
 
   </section>
-</form>
+</div>

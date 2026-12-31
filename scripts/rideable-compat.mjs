@@ -3,6 +3,8 @@ import { VehicleSheet } from './vehicle-sheet.mjs';
 const MOD = 'mmutons-cyberpunk-red-vas';
 const SOCKET = `module.${MOD}`;
 
+const esc = value => foundry.utils.escapeHTML(String(value ?? ''));
+
 let _wired = false;
 const _recentRequests = new Set();
 const _handledRequests = new Set();
@@ -84,24 +86,22 @@ async function _seat(vehicleActor, riderUuid, positionId) {
 function _renderSeatDialog(title, seats, onPick) {
   const rows = seats.map(s => {
     const room = (s.max || 1) > 1 ? ` <span style="opacity:.6">(${s.used || 0}/${s.max})</span>` : '';
-    return `<a class="vas-template-pick" data-position-id="${s.id}">${s.name}${room}</a>`;
+    return `<a class="vas-template-pick" data-position-id="${esc(s.id)}">${esc(s.name)}${room}</a>`;
   }).join('');
 
-  const dialog = new Dialog({
-    title,
+  foundry.applications.api.DialogV2.wait({
+    classes: ['vas-dialog'],
+    position: { width: 400 },
+    window: { title },
     content: `<div class="vas-template-picker">${rows}</div>`,
-    buttons: { cancel: { label: 'None' } },
-    default: 'cancel',
-    render: (html) => {
-      html.find('.vas-template-pick').click((ev) => {
-        const positionId = ev.currentTarget.dataset.positionId;
+    buttons: [{ action: 'cancel', label: 'None' }],
+    render: (_event, dialog) => {
+      dialog.element.querySelectorAll('.vas-template-pick').forEach(el => el.addEventListener('click', () => {
         dialog.close();
-        onPick(positionId);
-      });
+        onPick(el.dataset.positionId);
+      }));
     }
-  }, { classes: ['dialog', 'vas-dialog'] });
-
-  dialog.render(true);
+  });
 }
 
 function _seatsPayload(freePositions) {
@@ -200,7 +200,7 @@ async function _onRideableUnMount(pRider, pRidden) {
 function _onRenderVASSheet(sheet) {
   try {
     if (!game.user.isGM || !_active()) return;
-    if (sheet?.constructor?.name !== 'VehicleSheet') return;
+    if (!(sheet instanceof VehicleSheet)) return;
     const actor = sheet.actor;
     if (!actor) return;
 
@@ -273,6 +273,6 @@ export function initRideableCompat() {
 
   Hooks.on('Rideable.Mount', _onRideableMount);
   Hooks.on('Rideable.UnMount', _onRideableUnMount);
-  Hooks.on('renderActorSheet', _onRenderVASSheet);
+  Hooks.on('renderActorSheetV2', _onRenderVASSheet);
   game.socket.on(SOCKET, _onSocket);
 }

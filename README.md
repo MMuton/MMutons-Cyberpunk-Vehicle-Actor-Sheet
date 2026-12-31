@@ -23,6 +23,9 @@
 ## Introduction
 
 This is a module that adds a dedicated vehicle actor sheet to the Foundry VTT Cyberpunk RED system. Assign crew to seats, delegate skill checks and weapon attacks to occupants, manage cargo and upgrades, and let the sheet handle player permissions automatically depending on the position.
+
+Version 2.8 and later require Foundry VTT V13 and Cyberpunk RED - CORE v0.93 or newer. For Foundry V12, use version 2.7.
+
 <p align="center">
   <img src="https://i.imgur.com/Z6KoD6P.png" width=300>
 </p>
@@ -34,6 +37,7 @@ This is a module that adds a dedicated vehicle actor sheet to the Foundry VTT Cy
 * **Automatic permission management:** When a player's character sits in a seat, the GM client automatically grants them the correct level of access to the vehicle actor. Observer seats grant sheet visibility; weapon control and token control seats grant full ownership. Permissions are revoked when the occupant leaves.
 * **Skill roll delegation:** Each seat can be assigned a comma-separated list of skills. Clicking a skill tag rolls it using the occupant's own skill level, routed through CPR's native roll pipeline.
 * **Mounted weapon system:** Weapons on the vehicle can be assigned to specific positions. Occupants of those positions can fire, reload, change ammo, and switch fire modes directly from the Operations tab as they were managing their own sheet.
+* **Demon occupants:** Seat a Demon actor and it rolls every skill check and weapon attack with its Combat Number in place of STAT + Skill. Seat bonuses and penalties still apply; armor, wound penalties and LUCK don't. Perfect for automated turrets, drones and self-driving vehicles.
 * **Bulletproof glass tracking:** Positions can be flagged as having bulletproof glass with a configurable HP max. Click the HP badge to apply damage or repair it.
 * **Upgrades tab:** Vehicle upgrades and cyberware can be mounted directly from cargo and are displayed with their full description.
 

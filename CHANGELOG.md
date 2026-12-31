@@ -1,3 +1,19 @@
+## 2.7
+- Updated to Foundry V13. This version no longer runs on V12.
+- Fire modes on mounted weapons are now labeled (Aimed Shot, Autofire, Suppressive Fire).
+- Fixed mounted weapons rolling normal damage when Autofire or Aimed was selected.
+- Fixed seat stat mods being applied twice when two GMs are online.
+- Items now leave the vehicle only when another sheet takes them, and they bring their loaded ammo and attachments along.
+- Containers from the Weight System bring their contents along when moved in or out of a vehicle, and a filled one no longer merges with a container of the same name.
+- Selecting Autofire on a mounted weapon switches the vehicle token's DV ruler to the autofire table, if the ruler is on.
+- Rolls that fail now show a message instead of doing nothing. If the occupant is missing the weapon's skill, the message names it.
+- Fixed upgrades without a description showing "[object Object]".
+- Fixed position and template names that contain quotation marks.
+New feature: Demon occupants
+- Demon actors can now be seated in positions. A seated Demon uses its Combat Number in place of STAT + Skill for every skill check and weapon attack so you can put a Demon in charge of turrets etc.
+- Seat bonuses and penalties still apply to Demons: the add/subtract STAT mod the roll would normally use (REF for ranged attacks, DEX for melee, the skill's own STAT for skill checks) is added to the roll as a modifier. Override (`=`) mods don't apply to Demons.
+- The occupant card shows a Demon's REZ and Combat Number instead of HP.
+
 ## 2.6.1
 - Fixed a critical bug where stat modifier effects sometimes getting stuck on an occupant after they leave the vehicle.
 - Fixed the "Preserve GM-set Permissions" setting: when enabled it now only ever raises access and never downgrades it (previously it could still wipe permissions, including manually-set ones, when a player wasn't in a seat).

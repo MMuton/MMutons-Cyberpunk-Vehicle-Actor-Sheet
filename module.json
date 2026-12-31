@@ -3,11 +3,11 @@
   "title": "MMuton's CPR Vehicle Actor Sheet",
   "description": "A fully-featured vehicle actor sheet for Cyberpunk RED with crew positions, skill delegation, weapon mounting, and automatic permission management.",
   "author": "MMuton",
-  "version": "2.6.1",
+  "version": "2.8",
   "compatibility": {
-    "minimum": "12",
-    "verified": "12.331",
-    "maximum": "12"
+    "minimum": "13",
+    "verified": "13",
+    "maximum": "13"
   },
   "relationships": {
     "systems": [
@@ -15,13 +15,17 @@
         "id": "cyberpunk-red-core",
         "type": "system",
         "compatibility": {
-          "minimum": "0.92.0"
+          "minimum": "v0.93.0"
         }
       }
     ]
   },
-  "esmodules": ["mmutons-cyberpunk-red-vas.mjs"],
-  "styles": ["styles/vehicle.css"],
+  "esmodules": [
+    "mmutons-cyberpunk-red-vas.mjs"
+  ],
+  "styles": [
+    "styles/vehicle.css"
+  ],
   "socket": true,
   "url": "https://github.com/MMuton/MMutons-Cyberpunk-Vehicle-Actor-Sheet",
   "manifest": "https://raw.githubusercontent.com/MMuton/MMutons-Cyberpunk-Vehicle-Actor-Sheet/main/module.json",

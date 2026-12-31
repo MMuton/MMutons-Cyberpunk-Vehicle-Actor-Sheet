@@ -62,7 +62,7 @@ Hooks.once('init', () => {
 });
 
 Hooks.once('setup', () => {
-  Actors.registerSheet('mmutons-cyberpunk-red-vas', VehicleSheet, {
+  foundry.documents.collections.Actors.registerSheet('mmutons-cyberpunk-red-vas', VehicleSheet, {
     types: ['character', 'mook'],
     makeDefault: false,
     label: 'Vehicle Sheet (VAS)'
@@ -72,20 +72,21 @@ Hooks.once('setup', () => {
 Hooks.once('ready', () => {
   globalThis.VAS = {
     exportTemplates: () => VehicleSheet.exportTemplates(),
-    importTemplates: (data) => VehicleSheet.importTemplates(data)
+    importTemplates: (data) => VehicleSheet.importTemplates(data),
+    cleanupEffects: () => VehicleSheet.cleanupOrphanEffects()
   };
 
   initRideableCompat();
 
   Hooks.on('updateActor', async (actor, changes) => {
-    if (!game.user.isGM) return;
+    if (!game.users.activeGM?.isSelf) return;
     if (!foundry.utils.hasProperty(changes, 'flags.mmutons-cyberpunk-red-vas.positions')) return;
     await VehicleSheet.reconcilePermissions(actor);
     await VehicleSheet.reconcileEffects(actor);
   });
 
   Hooks.on('deleteActor', async (actor) => {
-    if (!game.user.isGM) return;
+    if (!game.users.activeGM?.isSelf) return;
     if (!actor.getFlag('mmutons-cyberpunk-red-vas', 'positions')) return;
     const affectedActors = game.actors.filter(a =>
       a.effects.some(e => e.getFlag('mmutons-cyberpunk-red-vas', 'managedBy') === actor.id)
@@ -104,17 +105,17 @@ Hooks.once('ready', () => {
     }
   });
 
-  Hooks.on('renderActorSheet', (sheet, html) => {
-    if (!game.user.isGM) return;
-    if (!['CPRCharacterActorSheet', 'CPRMookActorSheet'].includes(sheet.constructor.name)) return;
+  Hooks.on('renderActorSheetV2', (sheet, element) => {
+    if (!game.user.isGM || sheet instanceof VehicleSheet) return;
     const actor = sheet.actor;
-    html.find('li.item.effect.flexrow[data-effect-id]').each((i, el) => {
+    element.querySelectorAll('li.item.effect.flexrow[data-effect-id]').forEach((el) => {
       const aeId = el.dataset.effectId.split('.').pop();
       const effect = actor.effects.get(aeId);
       if (!effect) return;
       const vasFlags = effect.flags?.['mmutons-cyberpunk-red-vas'];
       if (!vasFlags?.managedBy) return;
       const btn = document.createElement('a');
+      btn.classList.add('vas-effect-remove');
       btn.innerHTML = '<i class="fas fa-sign-out-alt"></i>';
       btn.title = 'Remove from Vehicle and Delete the AE';
       btn.style.cssText = 'margin-left: 4px; color: var(--cpr-color-red, #b90202); cursor: pointer; padding: 0 4px;';
@@ -143,8 +144,9 @@ Hooks.once('ready', () => {
     });
   });
 
-   if (game.user.isGM) {
+  if (game.user.isGM) {
     (async () => {
+      if (!game.users.activeGM?.isSelf) return;
       await VehicleSheet.seedDefaultTemplates();
       const affectedActors = game.actors.filter(a =>
         a.effects.some(e => e.getFlag('mmutons-cyberpunk-red-vas', 'managedBy'))
